@@ -1,4 +1,8 @@
-const LoginForm = {
+// Форма входа. Запросы — через общий api.js.
+
+import { api } from '../shared/api.js';
+
+export const LoginForm = {
     emits: ['registration-success'],
     data() {
         return {
@@ -11,7 +15,6 @@ const LoginForm = {
     },
     methods: {
         async login() {
-            // Валидация
             if (!this.username.trim() || !this.password.trim()) {
                 this.error = 'Заполните все поля';
                 return;
@@ -21,27 +24,13 @@ const LoginForm = {
             this.error = '';
 
             try {
-                const response = await fetch('/auth/login', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        name: this.username.trim(),
-                        password: this.password.trim()
-                    }),
-                    credentials: 'include' // Важно для отправки/получения кук
+                await api.login({
+                    name: this.username.trim(),
+                    password: this.password.trim()
                 });
-
-                if (response.ok) {
-                    window.location.href = '/';
-                } else {
-                    const errorData = await response.json();
-                    this.error = errorData.error || 'Ошибка входа. Проверьте имя пользователя и пароль.';
-                }
+                window.location.href = '/';
             } catch (err) {
-                console.error('Login error:', err);
-                this.error = 'Ошибка сети. Попробуйте еще раз.';
+                this.error = err.message || 'Ошибка входа. Проверьте имя пользователя и пароль.';
             } finally {
                 this.loading = false;
             }

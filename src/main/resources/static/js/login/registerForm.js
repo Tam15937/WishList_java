@@ -1,4 +1,8 @@
-const RegisterForm = {
+// Форма регистрации. Запросы — через общий api.js.
+
+import { api } from '../shared/api.js';
+
+export const RegisterForm = {
     emits: ['registration-success'],
     data() {
         return {
@@ -12,7 +16,6 @@ const RegisterForm = {
     },
     methods: {
         async register() {
-            // Валидация
             if (!this.username.trim() || !this.password.trim() || !this.confirmPassword.trim()) {
                 this.error = 'Заполните все поля';
                 return;
@@ -22,28 +25,14 @@ const RegisterForm = {
             this.error = '';
 
             try {
-                const response = await fetch('/auth/register', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        name: this.username.trim(),
-                        password: this.password.trim(),
-                        confirmPassword: this.confirmPassword.trim()
-                    }),
-                    credentials: 'include' // Важно для отправки/получения кук
+                await api.register({
+                    name: this.username.trim(),
+                    password: this.password.trim(),
+                    confirmPassword: this.confirmPassword.trim()
                 });
-
-                if (response.ok) {
-                    window.location.href = '/';
-                } else {
-                    const errorData = await response.json();
-                    this.error = errorData.error || errorData.message || 'Ошибка регистрации';
-                }
+                window.location.href = '/';
             } catch (err) {
-                console.error('Register error:', err);
-                this.error = 'Ошибка сети. Попробуйте еще раз.';
+                this.error = err.message || 'Ошибка регистрации';
             } finally {
                 this.loading = false;
             }

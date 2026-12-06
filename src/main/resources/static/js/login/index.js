@@ -1,3 +1,8 @@
+// Точка входа страницы входа/регистрации.
+
+import { LoginForm } from './loginForm.js';
+import { RegisterForm } from './registerForm.js';
+
 const { createApp } = Vue;
 
 const App = {
@@ -29,7 +34,7 @@ const App = {
     },
     mounted() {
         // Автофокус при переключении форм
-        this.$watch('activeForm', (newForm) => {
+        this.$watch('activeForm', () => {
             this.$nextTick(() => {
                 const input = this.$el.querySelector('input[type="text"]');
                 if (input) input.focus();
@@ -53,7 +58,6 @@ const App = {
                 </button>
             </div>
 
-            <!-- Динамический компонент -->
             <component :is="currentForm"
                       @registration-success="handleRegistrationSuccess" />
         </div>

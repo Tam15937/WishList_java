@@ -28,19 +28,16 @@ public class AuthFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
-        String method = request.getMethod();
 
-        return  path.equals("/auth/login") ||
-                path.equals("/auth/register") ||
-                path.startsWith("/auth/") ||
-                path.startsWith("/css/") ||
-                path.startsWith("/js/") ||
-                path.startsWith("/images/") ||
-                path.equals("/favicon.ico") ||
-                path.equals("/") ||
-                path.equals("/index") ||
-                (path.equals("/users") && "POST".equalsIgnoreCase(method));
+        return path.startsWith("/auth/")
+                || path.startsWith("/css/")
+                || path.startsWith("/js/")
+                || path.startsWith("/images/")
+                || path.equals("/favicon.ico")
+                || path.equals("/")
+                || path.equals("/index");
     }
+
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
