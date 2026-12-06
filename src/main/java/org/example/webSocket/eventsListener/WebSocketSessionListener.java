@@ -1,5 +1,6 @@
 package org.example.webSocket.eventsListener;
 
+import lombok.extern.slf4j.Slf4j;
 import org.example.data.repository.UserRepository;
 import org.springframework.context.event.EventListener;
 import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
@@ -8,6 +9,7 @@ import org.springframework.web.socket.messaging.SessionConnectEvent;
 import org.springframework.web.socket.messaging.SessionDisconnectEvent;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Component
 public class WebSocketSessionListener {
 
@@ -28,8 +30,7 @@ public class WebSocketSessionListener {
                 // На всякий случай подтверждаем активность при коннекте
                 user.setActive(true);
                 userRepository.save(user);
-                System.out.println("=== USER CONNECTED ===");
-                System.out.println("User: " + user.getName() + " (ID: " + userId + ") established WS connection");
+                log.info("WS connected: user {} (id {})", user.getName(), userId);
             });
         }
     }
@@ -44,8 +45,7 @@ public class WebSocketSessionListener {
             userRepository.findById(userId).ifPresent(user -> {
                 user.setActive(false);
                 userRepository.save(user);
-                System.out.println("=== USER DISCONNECTED ===");
-                System.out.println("User: " + user.getName() + " is now INACTIVE");
+                log.info("WS disconnected: user {}", user.getName());
             });
         }
     }
