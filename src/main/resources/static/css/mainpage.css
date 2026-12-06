@@ -1,26 +1,16 @@
-:root {
-    --element-height-multiplier: 1.5;
-}
+/* ============================================================
+   MAINPAGE (PC) — сетка, размеры и логика десктоп-версии.
+   Подключается после base.css.
+   ============================================================ */
 
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f7f7fa;
-    font-size: 1rem;
-    box-sizing: border-box;
-}
-
-*, *::before, *::after {
-    box-sizing: inherit;
-}
-
+/* ===== Сетка: 3 колонки ===== */
 .container {
     display: flex;
     height: 100vh;
 }
 
 .sidebar {
-    background: #f0f0f0;
+    background: var(--color-panel);
     padding: 2% 1.5%;
     display: flex;
     flex-direction: column;
@@ -30,11 +20,11 @@ body {
 }
 
 .sidebar.left {
-    border-right: 0.1em solid #ddd;
+    border-right: 0.1em solid var(--color-border);
 }
 
 .sidebar.right {
-    border-left: 0.1em solid #ddd;
+    border-left: 0.1em solid var(--color-border);
     align-items: stretch;
 }
 
@@ -48,129 +38,7 @@ body {
     overflow-y: auto;
 }
 
-.user-items {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.user-items li {
-    height: calc(1em * var(--element-height-multiplier));
-    line-height: calc(1em * var(--element-height-multiplier));
-    padding: 0 0.5em;
-    box-sizing: border-box;
-    font-size: 1em;
-    margin-bottom: 0.5em;
-    border-radius: 0.3em;
-    background: #e7e7ef;
-    cursor: pointer;
-    transition: background 0.2s;
-    display: flex;
-    align-items: center;
-}
-
-.user-items li.selected {
-    background-color: #39f;
-}
-
-.user-items li:hover {
-    background-color: #b2d8ff;
-}
-
-.wishlist-items li {
-    background: transparent;
-    cursor: default;
-    margin-bottom: 0.5em;
-    display: flex;
-    align-items: center;
-    padding: 0.5em;
-    border: 1px solid #ddd;
-    border-radius: 0.3em;
-}
-
-.taken {
-    text-decoration: line-through;
-    color: #888;
-}
-
-.list-form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75em;
-}
-
-input[type="text"],
-input[type="password"],
-.gift-input {
-    width: 100%;
-    height: calc(1em * var(--element-height-multiplier));
-    line-height: calc(1em * var(--element-height-multiplier));
-    padding: 0 0.5em;
-    font-size: 1em;
-    border: 0.1em solid #ccc;
-    border-radius: 0.3em;
-    box-sizing: border-box;
-    margin-bottom: 0.4em;
-}
-
-button {
-    width: 100%;
-    min-height: calc(1.25em * var(--element-height-multiplier));
-    padding: 0 0.5em;
-    border: none;
-    border-radius: 0.3em;
-    background: #2196f3;
-    color: #fff;
-    cursor: pointer;
-    font-size: 1em;
-    text-align: center;
-    transition: background-color 0.3s;
-    box-sizing: border-box;
-    margin-bottom: 0.5em;
-}
-
-button:hover:not(:disabled) {
-    background-color: #0b7dda;
-}
-
-button:disabled {
-    background: #aaa;
-}
-
-.gift-block {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 6px;
-}
-
-.gift-block input {
-    flex: 1;
-    min-width: 0;  /* Позволяет сжиматься */
-}
-
-.gift-block .gift-input:last-child {
-    flex: 1.2;     /* Ссылка чуть шире имени */
-    max-width: 300px;  /* Ограничиваем сверху */
-}
-
-.remove-gift {
-    width: auto;
-    background: #f44336;
-    padding: 0 12px;
-}
-
-.remove-gift:hover {
-    background: #d32f2f;
-}
-
-.btn-edit {
-    background: #4caf50;
-}
-
-.btn-delete {
-    background: #e53935;
-}
-
+/* Правая колонка: контейнер сверху, выход снизу */
 .sidebar-right-container {
     display: flex;
     flex-direction: column;
@@ -185,12 +53,125 @@ button:disabled {
     margin-top: auto;
 }
 
-.my-taken-item {
-    border: 2px solid #4caf50 !important; /* Зеленая рамка */
-    background-color: rgba(76, 175, 80, 0.05); /* Легкий зеленый фон для наглядности */
-    border-radius: 8px; /* Чтобы рамка смотрелась аккуратно */
+/* ===== Список списков (левая панель) ===== */
+.user-items li {
+    height: calc(1em * var(--element-height-multiplier));
+    line-height: calc(1em * var(--element-height-multiplier));
+    padding: 0 0.5em;
+    box-sizing: border-box;
+    font-size: 1em;
+    margin-bottom: 0.5em;
+    border-radius: var(--radius-sm);
+    background: var(--color-panel-item);
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
 }
 
+.user-items li.selected {
+    background-color: var(--color-selected);
+}
+
+.user-items li:hover {
+    background-color: var(--color-hover-blue);
+}
+
+/* ===== Содержимое списка ===== */
+.wishlist-items li {
+    background: transparent;
+    cursor: default;
+    margin-bottom: 0.5em;
+    display: flex;
+    align-items: center;
+    padding: 0.5em;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+/* ===== Формы ===== */
+.list-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75em;
+}
+
+input[type="text"],
+input[type="password"],
+.gift-input {
+    width: 100%;
+    height: calc(1em * var(--element-height-multiplier));
+    line-height: calc(1em * var(--element-height-multiplier));
+    padding: 0 0.5em;
+    font-size: 1em;
+    border: 0.1em solid var(--color-input-border);
+    border-radius: var(--radius-sm);
+    box-sizing: border-box;
+    margin-bottom: 0.4em;
+}
+
+/* ===== Кнопки PC: в панелях и формах — на всю ширину ===== */
+button {
+    width: 100%;
+    min-height: calc(1.25em * var(--element-height-multiplier));
+    padding: 0 0.5em;
+    box-sizing: border-box;
+    background: var(--color-primary);
+    color: #fff;
+}
+
+button:hover:not(:disabled) {
+    background-color: var(--color-primary-hover);
+}
+
+/* Пара «Сохранить + Отмена» в один ряд */
+.gift-block + .form-actions,
+.form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.form-actions button {
+    margin-bottom: 0;
+}
+
+.form-actions .save-list-btn {
+    flex: 1.6;
+}
+
+.form-actions .cancel-btn {
+    flex: 1;
+}
+
+/* ===== Блок подарков ===== */
+.gift-block {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.gift-block input {
+    flex: 1;
+    min-width: 0; /* Позволяет сжиматься */
+}
+
+/* Второе текстовое поле в блоке — ссылка: чуть шире имени, с потолком */
+.gift-block input[type="text"]:nth-of-type(2) {
+    flex: 1.2;
+    max-width: 300px;
+}
+
+.remove-gift {
+    width: auto;
+    background: var(--color-danger);
+    padding: 0 12px;
+}
+
+.remove-gift:hover {
+    background: var(--color-danger-hover);
+}
+
+/* ===== Масштабирование больших экранов ===== */
 @media (min-width: 1200px) {
     body {
         font-size: 1.25rem;

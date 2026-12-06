@@ -1,25 +1,9 @@
-:root {
-    --element-height-multiplier: 1.5;
-}
+/* ============================================================
+   MAINPAGE (mobile) — сетка, размеры и логика мобильной версии.
+   Подключается после base.css.
+   ============================================================ */
 
-/* ===== БАЗА ===== */
-body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    background: #f7f7fa;
-    font-size: 1rem;
-    box-sizing: border-box;
-}
-
-*, *::before, *::after {
-    box-sizing: inherit;
-}
-
-h2 {
-    margin: 0 0 0.6em 0;
-}
-
-/* ===== КОНТЕЙНЕР (2 КОЛОНКИ) ===== */
+/* ===== Сетка: узкий список слева + контент ===== */
 .container {
     display: flex;
     flex-direction: row;
@@ -27,56 +11,56 @@ h2 {
     overflow: hidden;
 }
 
-/* ===== ЛЕВАЯ ПАНЕЛЬ ===== */
+/* ===== Левая панель: крупные тач-зоны ===== */
 .sidebar.left {
-    width: 35%;
-    background: #f0f0f0;
-    border-right: 1px solid #ddd;
+    width: 40%;
+    background: var(--color-panel);
+    border-right: 1px solid var(--color-border);
     padding: 1.5em 1em;
     display: flex;
     flex-direction: column;
     overflow-y: auto;
 }
 
-.user-items {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-}
-
 .user-items li {
-    font-size: 1.05em;
-    background: #e7e7ef;
-    padding: 0.5em 0.8em;
-    margin-bottom: 0.4em;
-    border-radius: 0.4em;
+    font-size: 1.1em;
+    background: var(--color-panel-item);
+    padding: 0.7em 0.9em; /* тач-зона побольше */
+    margin-bottom: 0.5em;
+    border-radius: var(--radius-md);
     display: flex;
     align-items: center;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: background 0.2s, transform 0.1s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
 }
 
 .user-items li:hover {
-    background: #b2d8ff;
+    background: var(--color-hover-blue);
+}
+
+.user-items li:active {
+    transform: scale(0.97); /* отклик на нажатие пальцем */
 }
 
 .user-items li.selected {
-    background-color: #39f;
+    background-color: var(--color-selected);
     color: #fff;
 }
 
-/* ===== ПРАВАЯ КОЛОНКА ===== */
+/* ===== Правая колонка ===== */
 .right-column {
     flex: 1;
     display: flex;
     flex-direction: column;
     background: #fff;
-    border-left: 1px solid #ddd;
+    border-left: 1px solid var(--color-border);
     padding: 1.2em;
     overflow-y: auto;
 }
 
-/* ===== КНОПКИ ВВЕРХУ ===== */
+/* Кнопки сверху: на всю ширину своей половины */
 .right-buttons {
     display: flex;
     gap: 1em;
@@ -86,28 +70,24 @@ h2 {
 .right-buttons button {
     flex: 1;
     font-size: 1em;
-    border: none;
-    border-radius: 0.3em;
-    background: #2196f3;
     color: #fff;
+    background: var(--color-primary);
     height: calc(1.2em * var(--element-height-multiplier));
-    cursor: pointer;
-    transition: background-color 0.25s;
 }
 
 .right-buttons button:hover {
-    background: #0b7dda;
+    background: var(--color-primary-hover);
 }
 
 #logoutBtn {
-    background: #f44336;
+    background: var(--color-danger);
 }
 
 #logoutBtn:hover {
-    background: #d32f2f;
+    background: var(--color-danger-hover);
 }
 
-/* ===== ОСНОВНОЙ КОНТЕНТ ===== */
+/* ===== Основной контент ===== */
 .main-content {
     flex: 1;
     display: flex;
@@ -119,18 +99,13 @@ h2 {
     width: 100%;
 }
 
-#wishlistContent ul {
-    list-style: none;
-    padding-left: 0;
-}
-
 #wishlistContent li {
     display: flex;
     flex-direction: column;
     margin-bottom: 0.8em;
     padding: 0.6em;
-    border: 1px solid #ddd;
-    border-radius: 0.4em;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
 }
 
 #wishlistContent input[type=checkbox] {
@@ -138,12 +113,7 @@ h2 {
     margin-right: 0.8em;
 }
 
-.taken {
-    text-decoration: line-through;
-    color: #888;
-}
-
-/* ===== ФОРМЫ ===== */
+/* ===== Формы ===== */
 .list-form,
 #createListForm,
 #editListForm {
@@ -162,17 +132,28 @@ input[type="password"],
     width: 100%;
     padding: 0.5em 0.8em;
     font-size: 1em;
-    border: 1px solid #ccc;
-    border-radius: 0.4em;
+    border: 1px solid var(--color-input-border);
+    border-radius: var(--radius-md);
 }
 
-.my-taken-item {
-    border: 2px solid #4caf50 !important; /* Зеленая рамка */
-    background-color: rgba(76, 175, 80, 0.05); /* Легкий зеленый фон для наглядности */
-    border-radius: 8px; /* Чтобы рамка смотрелась аккуратно */
+/* ===== Кнопки форм: на всю ширину ===== */
+button {
+    padding: 0.6em;
+    color: #fff;
 }
 
-/* ===== ПОДАРКИ (строим в линию) ===== */
+.addGiftBtn,
+.saveListBtn {
+    background: var(--color-primary);
+}
+
+.list-form button,
+#createListForm button,
+#editListForm button {
+    width: 100%;
+}
+
+/* ===== Блок подарков ===== */
 .gift-block,
 #giftsContainer > div {
     display: flex;
@@ -182,7 +163,6 @@ input[type="password"],
     margin-bottom: 8px;
 }
 
-/* Поля */
 .giftInputName {
     flex: 1;
     min-width: 0;
@@ -197,11 +177,9 @@ input[type="password"],
 .remove-gift {
     flex-shrink: 0;
     background: transparent;
-    color: #f44336;
+    color: var(--color-danger);
     font-weight: bold;
     font-size: 1.4em;
-    border: none;
-    cursor: pointer;
     padding: 0 8px;
     line-height: 1;
 }
@@ -215,38 +193,7 @@ input[type="password"],
     transform: scale(0.9);
 }
 
-/* ===== КНОПКИ ФОРМ ===== */
-button {
-    border: none;
-    border-radius: 0.3em;
-    padding: 0.6em;
-    font-size: 1em;
-    cursor: pointer;
-    text-align: center;
-    transition: background-color 0.25s;
-}
-
-.addGiftBtn,
-.saveListBtn {
-    background: #2196f3;
-    color: #fff;
-}
-
-.cancel-btn,
-button[style*="background: #757575"] {
-    background: #757575;
-    color: #fff;
-}
-
-.btn-edit {
-    background: #4caf50;
-}
-
-.btn-delete {
-    background: #e53935;
-}
-
-/* ===== БЛОК УДАЛЕНИЯ ===== */
+/* ===== Блок редактирования/удаления ===== */
 #deleteSection {
     margin-top: 1.4em;
     display: flex;
@@ -257,4 +204,3 @@ button[style*="background: #757575"] {
 #deleteSection button {
     width: 100%;
 }
-

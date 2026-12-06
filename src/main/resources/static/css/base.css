@@ -1,0 +1,105 @@
+/* ============================================================
+   BASE — общие для всех страниц правила: переменные, reset,
+   состояния, общие классы. Сетки и размеры страниц — в их файлах.
+   ============================================================ */
+
+:root {
+    /* Множитель высоты элементов (PC) */
+    --element-height-multiplier: 1.5;
+
+    /* Цвета */
+    --color-primary: #2196f3;
+    --color-primary-hover: #0b7dda;
+
+    --color-danger: #f44336;
+    --color-danger-hover: #d32f2f;
+    --color-danger-strong: #e53935;
+
+    --color-success: #4caf50;
+    --color-neutral: #757575;
+
+    --color-bg: #f7f7fa;
+    --color-panel: #f0f0f0;
+    --color-panel-item: #e7e7ef;
+    --color-border: #ddd;
+    --color-input-border: #ccc;
+    --color-text: #333;
+    --color-muted: #666;
+    --color-selected: #39f;
+    --color-hover-blue: #b2d8ff;
+
+    /* Радиусы */
+    --radius-sm: 0.3em;
+    --radius-md: 0.4em;
+}
+
+/* ===== Reset ===== */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--color-bg);
+    font-size: 1rem;
+    box-sizing: border-box;
+}
+
+*, *::before, *::after {
+    box-sizing: inherit;
+}
+
+ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+h2 {
+    margin: 0 0 0.6em 0;
+}
+
+/* ===== Кнопка: только база (форма и реакция).
+       Цвет, размер и ширина задаёт файл страницы. ===== */
+button {
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 1em;
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 0.25s;
+}
+
+button:disabled {
+    background: #aaa;
+    cursor: default;
+}
+
+/* ===== Общие состояния и классы ===== */
+.taken {
+    text-decoration: line-through;
+    color: #888;
+}
+
+/* Мой подарок, отмеченный кем-то: зелёная рамка */
+.my-taken-item {
+    border: 2px solid var(--color-success) !important;
+    background-color: rgba(76, 175, 80, 0.05);
+    border-radius: 8px;
+}
+
+/* Цвета по смыслу */
+.btn-edit {
+    background: var(--color-success);
+}
+
+.btn-delete {
+    background: var(--color-danger-strong);
+}
+
+.cancel-btn {
+    background: var(--color-neutral);
+    color: #fff;
+}
+
+/* ===== Ссылка на подарок (общая форма) ===== */
+a {
+    color: var(--color-primary);
+}
