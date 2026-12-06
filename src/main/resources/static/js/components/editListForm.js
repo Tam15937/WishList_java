@@ -1,11 +1,12 @@
 // Форма редактирования списка: логика общая, разметка — по варианту ('pc' | 'mobile').
 
 import { api } from '../shared/api.js';
+import { toast } from '../shared/toast.js';
 
 export function makeEditListForm(variant) {
     return {
         props: ['editingList'],
-        emits: ['update-list', 'cancel-edit'],
+        emits: ['update-list', 'cancel-edit', 'delete-list'],
         data() {
             return {
                 newListName: '',
@@ -22,7 +23,7 @@ export function makeEditListForm(variant) {
             validateGifts() {
                 for (const gift of this.gifts) {
                     if (gift.link && !/^https?:\/\//i.test(gift.link.trim())) {
-                        alert('Ссылка должна начинаться с http:// или https://');
+                        toast('Ссылка должна начинаться с http:// или https://', 'error');
                         return false;
                     }
                 }
@@ -31,7 +32,7 @@ export function makeEditListForm(variant) {
             submitForm() {
                 const listName = this.newListName.trim();
                 if (!listName) {
-                    alert('Введите название списка!');
+                    toast('Введите название списка!', 'error');
                     return;
                 }
 
@@ -43,7 +44,7 @@ export function makeEditListForm(variant) {
                     }));
 
                 if (validGifts.length === 0) {
-                    alert('Добавьте хотя бы один подарок!');
+                    toast('Добавьте хотя бы один подарок!', 'error');
                     return;
                 }
                 if (!this.validateGifts()) return;
@@ -66,7 +67,7 @@ export function makeEditListForm(variant) {
                     }));
                     if (this.gifts.length === 0) this.gifts = [{ name: '', link: '' }];
                 } catch (_) {
-                    alert('Ошибка загрузки подарков');
+                    toast('Ошибка загрузки подарков', 'error');
                 }
             }
         },
@@ -86,16 +87,18 @@ export function makeEditListForm(variant) {
                     </div>
                 </div>
                 <button type="button" @click="addGiftInput" class="add-gift-btn">Добавить подарок</button>
-                <div style="display: flex; gap: 10px;">
+                <div class="form-actions">
                     <button type="submit" class="save-list-btn">Сохранить изменения</button>
-                    <button type="button" @click="cancelEdit" class="cancel-btn" style="background: #757575;">Отмена</button>
+                    <button type="button" @click="cancelEdit" class="cancel-btn">Отмена</button>
                 </div>
             </form>
         </div>
     ` : `
         <form id="editListForm" @submit.prevent="submitForm">
-            <input type="text" v-model="newListName" placeholder="Название списка" maxlength="30" required />
+            <label class="field-label" for="editListNameInput">Название списка</label>
+            <input id="editListNameInput" type="text" v-model="newListName" placeholder="Название списка" maxlength="30" required />
 
+            <div class="section-label">Подарки</div>
             <div id="giftsContainer">
                 <div v-for="(gift, index) in gifts" :key="index" class="gift-block">
                     <input type="text" v-model="gift.name" :placeholder="'Подарок ' + (index + 1)" maxlength="40" class="giftInputName" />
@@ -106,7 +109,8 @@ export function makeEditListForm(variant) {
 
             <button type="button" class="addGiftBtn" @click="addGiftInput">Добавить подарок</button>
             <button type="submit" class="saveListBtn">Сохранить изменения</button>
-            <button type="button" @click="cancelEdit" class="cancel-btn" style="background: #757575;">Отмена</button>
+            <button type="button" @click="cancelEdit" class="cancel-btn">Отмена</button>
+            <button type="button" @click="$emit('delete-list')" class="btn-delete">Удалить список</button>
         </form>
     `
         };

@@ -175,11 +175,55 @@ input:-webkit-autofill:active {
     transition: background-color 5000s ease-in-out 0s;
 }
 
-/* ===== 30% ширина после 1000px ===== */
+/* ===== ПК: компактная версия ===== */
 @media (min-width: 1000px) {
     .auth-container {
-        width: 40%;
-        max-width: 40vw;
-        min-width: 600px; /* Минимум 400px */
+        width: 30%;
+        max-width: 420px;
+        min-width: 360px;
+    }
+
+    .form-tabs {
+        background: #f0f0f0;
+    }
+
+    .tab-btn {
+        padding: 12px;
+        font-size: 1.15em;
+    }
+
+    form {
+        gap: 14px;
+    }
+
+    form h2 {
+        font-size: 1.5em;
+        margin: 0 0 14px 0;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+        padding: 12px 14px;
+        font-size: 1.05em;
+        border-radius: 8px;
+    }
+
+    .password-wrapper input {
+        padding-right: 48px !important;
+    }
+
+    button[type="submit"] {
+        padding: 14px;
+        font-size: 1.15em;
+        border-radius: 8px;
+    }
+
+    .error-msg {
+        padding: 12px;
+        font-size: 1.05em;
+    }
+
+    .status-dot {
+        font-size: 1.2em;
     }
 }

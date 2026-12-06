@@ -1,90 +1,49 @@
 /* ============================================================
-   MAINPAGE (mobile) — сетка, размеры и логика мобильной версии.
+   MAINPAGE (mobile) — каркас с естественным скроллом,
+   липкая шапка, выдвижное меню, тач-зоны >= 48px, зазоры >= 8px.
+   Блоки подарков: имя на всю ширину, под ним ссылка;
+   крестик справа — на всю высоту блока (удаляет и имя, и ссылку).
    Подключается после base.css.
    ============================================================ */
 
-/* ===== Сетка: узкий список слева + контент ===== */
-.container {
-    display: flex;
-    flex-direction: row;
-    height: 100vh;
-    overflow: hidden;
-}
-
-/* ===== Левая панель: крупные тач-зоны ===== */
-.sidebar.left {
-    width: 40%;
-    background: var(--color-panel);
-    border-right: 1px solid var(--color-border);
-    padding: 1.5em 1em;
+/* ===== Каркас: скроллит сама страница, а не внутренний контейнер ===== */
+.mobile-shell {
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
+    min-height: 100vh;
 }
 
-.user-items li {
-    font-size: 1.1em;
-    background: var(--color-panel-item);
-    padding: 0.7em 0.9em; /* тач-зона побольше */
-    margin-bottom: 0.5em;
-    border-radius: var(--radius-md);
+/* ===== Шапка: всегда на виду при прокрутке ===== */
+.mobile-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
     display: flex;
     align-items: center;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.1s;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
+    gap: 0.8em;
+    padding: 0.3em 0.8em;
+    background: var(--color-panel);
+    border-bottom: 1px solid var(--color-border);
 }
 
-.user-items li:hover {
-    background: var(--color-hover-blue);
+.mobile-title {
+    margin: 0;
+    font-size: 1.2em;
+    color: var(--color-text);
 }
 
-.user-items li:active {
-    transform: scale(0.97); /* отклик на нажатие пальцем */
+.hamburger {
+    background: transparent;
+    color: var(--color-text);
+    font-size: 1.7em;
+    line-height: 1;
+    padding: 0.25em 0.45em;
+    min-width: 48px;
+    min-height: 48px;
 }
 
-.user-items li.selected {
-    background-color: var(--color-selected);
-    color: #fff;
-}
-
-/* ===== Правая колонка ===== */
-.right-column {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    background: #fff;
-    border-left: 1px solid var(--color-border);
-    padding: 1.2em;
-    overflow-y: auto;
-}
-
-/* Кнопки сверху: на всю ширину своей половины */
-.right-buttons {
-    display: flex;
-    gap: 1em;
-    margin-bottom: 1.4em;
-}
-
-.right-buttons button {
-    flex: 1;
-    font-size: 1em;
-    color: #fff;
-    background: var(--color-primary);
-    height: calc(1.2em * var(--element-height-multiplier));
-}
-
-.right-buttons button:hover {
-    background: var(--color-primary-hover);
-}
-
-#logoutBtn {
-    background: var(--color-danger);
-}
-
-#logoutBtn:hover {
-    background: var(--color-danger-hover);
+.hamburger:active {
+    transform: scale(0.92);
 }
 
 /* ===== Основной контент ===== */
@@ -92,25 +51,104 @@
     flex: 1;
     display: flex;
     flex-direction: column;
-    justify-content: flex-start;
+    padding: 1em;
+}
+
+/* Подписи в формах: интуитивно понятно, где что вводить */
+.field-label,
+.section-label {
+    font-weight: bold;
+    color: var(--color-text);
+    font-size: 1.05em;
 }
 
 #wishlistContent {
     width: 100%;
 }
 
+/* ===== Строка подарка: клик по всей рамке, ссылка справа ===== */
 #wishlistContent li {
     display: flex;
-    flex-direction: column;
-    margin-bottom: 0.8em;
-    padding: 0.6em;
+    align-items: center;
+    margin-bottom: 0.5em;   /* 8px зазор между тач-целями */
+    padding: 0;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
 }
 
-#wishlistContent input[type=checkbox] {
-    transform: scale(1.3);
+/* Label на всю ширину внутри рамки: тап в любом месте отмечает */
+#wishlistContent .item-label {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+    padding: 0.9em;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#wishlistContent .item-label input[type=checkbox] {
+    transform: scale(1.5);
     margin-right: 0.8em;
+    flex-shrink: 0;
+}
+
+#wishlistContent .item-label span {
+    flex: 1;
+    min-width: 0;
+    word-break: break-word;
+}
+
+/* Кнопка-ссылка справа от имени, не под ним */
+#wishlistContent .item-link {
+    flex-shrink: 0;
+    margin-right: 0.6em;
+    padding: 10px 14px;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-md);
+    font-size: 0.95em;
+    color: var(--color-primary);
+    text-decoration: none;
+    background: transparent;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Действия под содержимым: «Редактировать список» */
+.list-actions {
+    margin-top: 1.4em;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+}
+
+.list-actions button {
+    width: 100%;
+    min-height: 48px;
+}
+
+/* ===== Кнопки: тач-цель >= 48px ===== */
+button {
+    padding: 0.6em;
+    min-height: 48px;
+    font-size: 1.05em;
+    color: #fff;
+    background: var(--color-primary);
+}
+
+button:active {
+    filter: brightness(0.9);
+}
+
+/* Служебные кнопки шапки/меню — прозрачные (перекрывают фон классом) */
+.hamburger,
+.drawer-close {
+    background: transparent;
+    color: var(--color-text);
 }
 
 /* ===== Формы ===== */
@@ -124,22 +162,24 @@
     max-width: 600px;
 }
 
+/* На мобильном «Сохранить/Отмена» — в столбец, на всю ширину */
+#editListForm .form-actions,
+#createListForm .form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6em;
+}
+
 input[type="text"],
 input[type="password"],
 .giftInput,
 .giftInputName,
 .giftInputLink {
     width: 100%;
-    padding: 0.5em 0.8em;
+    padding: 0.6em 0.8em;
     font-size: 1em;
     border: 1px solid var(--color-input-border);
     border-radius: var(--radius-md);
-}
-
-/* ===== Кнопки форм: на всю ширину ===== */
-button {
-    padding: 0.6em;
-    color: #fff;
 }
 
 .addGiftBtn,
@@ -153,54 +193,137 @@ button {
     width: 100%;
 }
 
-/* ===== Блок подарков ===== */
+/* ===== Блок подарков =====
+   Имя — на всю ширину; под ним ссылка (1fr).
+   Крестик — справа во всю высоту блока: удаляет и имя, и ссылку. */
 .gift-block,
 #giftsContainer > div {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
+    display: grid;
+    grid-template-columns: 1fr 48px;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
+    align-items: center;
 }
 
 .giftInputName {
-    flex: 1;
-    min-width: 0;
+    grid-column: 1;
 }
 
 .giftInputLink {
-    flex: 1.3;
-    min-width: 0;
+    grid-column: 1;
 }
 
-/* Крестик справа */
 .remove-gift {
-    flex-shrink: 0;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    height: auto;
+    min-height: 0;
     background: transparent;
     color: var(--color-danger);
     font-weight: bold;
     font-size: 1.4em;
-    padding: 0 8px;
+    padding: 0;
     line-height: 1;
-}
-
-.remove-gift:hover {
-    color: #b71c1c;
-    transform: scale(1.1);
 }
 
 .remove-gift:active {
     transform: scale(0.9);
 }
 
-/* ===== Блок редактирования/удаления ===== */
-#deleteSection {
-    margin-top: 1.4em;
+/* ===== Выдвижное меню (drawer) ===== */
+.drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 82%;
+    max-width: 360px;
+    height: 100%;
+    background: #fff;
+    z-index: 1000;
+    padding: 1em;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.25);
+}
+
+.drawer.open {
+    transform: translateX(0);
+}
+
+/* Затемнение под меню: тап закрывает */
+.drawer-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.4);
+    z-index: 999;
+}
+
+.drawer-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.8em;
+}
+
+.drawer-header h2 {
+    margin: 0;
+}
+
+.drawer-close {
+    font-size: 1.5em;
+    line-height: 1;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+}
+
+/* Список списков в меню: тач-зоны >= 48px, без «дёрганья» при свайпе */
+.user-items li {
+    font-size: 1.05em;
+    background: var(--color-panel-item);
+    padding: 0.9em;
+    margin-bottom: 0.6em;
+    min-height: 48px;
+    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: background 0.2s;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.user-items li.selected {
+    background-color: var(--color-selected);
+    color: #fff;
+}
+
+/* Действия в меню: только «Создать свой лист» */
+.drawer-actions {
     display: flex;
     flex-direction: column;
     gap: 0.6em;
+    margin-top: 1.2em;
 }
 
-#deleteSection button {
+.drawer-actions button {
     width: 100%;
+    min-height: 48px;
+}
+
+/* Выход — всегда последним, прижат к низу */
+.drawer-logout {
+    margin-top: auto;
+}
+
+.drawer-logout button {
+    width: 100%;
+    min-height: 48px;
 }

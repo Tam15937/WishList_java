@@ -22,6 +22,7 @@
     --color-panel: #f0f0f0;
     --color-panel-item: #e7e7ef;
     --color-border: #ddd;
+    --color-border-strong: #999;
     --color-input-border: #ccc;
     --color-text: #333;
     --color-muted: #666;
@@ -85,18 +86,45 @@ button:disabled {
     border-radius: 8px;
 }
 
-/* Цвета по смыслу */
+/* ===== Иерархия кнопок =====
+   primary (заливка) — дефолтная кнопка, цвет задаёт файл страницы.
+   secondary — обводка цветом действия, заливка только на hover.
+   destructive — красная обводка, заливка только на hover.
+   quiet — нейтральное вспомогательное действие (выход). */
+.btn-secondary,
 .btn-edit {
-    background: var(--color-success);
+    background: transparent;
+    color: var(--color-primary);
+    border: 2px solid var(--color-primary);
 }
 
+.btn-danger-outline,
 .btn-delete {
-    background: var(--color-danger-strong);
+    background: transparent;
+    color: var(--color-danger);
+    border: 2px solid var(--color-danger);
+}
+
+.btn-quiet {
+    background: transparent;
+    color: var(--color-muted);
+    border: 2px solid var(--color-border-strong);
 }
 
 .cancel-btn {
     background: var(--color-neutral);
     color: #fff;
+}
+
+/* Ряд основных кнопок (Сохранить + Отмена) */
+.form-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.form-actions button {
+    flex: 1;
+    margin-bottom: 0;
 }
 
 /* ===== Ссылка на подарок (общая форма) ===== */

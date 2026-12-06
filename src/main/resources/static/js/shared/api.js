@@ -13,7 +13,10 @@ async function request(url, options = {}) {
         }
         throw new Error(message);
     }
-    return res.json();
+    // 204 No Content (успешное удаление) и пустое тело — JSON парсить нечего
+    if (res.status === 204) return null;
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
 }
 
 function readUserIdFromCookie() {

@@ -1,5 +1,7 @@
 // Точка входа страницы входа/регистрации.
 
+import { toast } from '../shared/toast.js';
+
 import { LoginForm } from './loginForm.js';
 import { RegisterForm } from './registerForm.js';
 
@@ -28,7 +30,7 @@ const App = {
             this.activeForm = 'register';
         },
         handleRegistrationSuccess() {
-            alert('Регистрация успешна! Теперь войдите в систему.');
+            toast('Регистрация успешна! Теперь войдите в систему.', 'success');
             this.switchToLogin();
         }
     },

@@ -2,6 +2,7 @@
 // mainpage-pc.js и mainpage-mobile.js — там только skeleton вёрстки.
 
 import { api } from '../shared/api.js';
+import { toast } from '../shared/toast.js';
 import { WsClient } from '../shared/ws.js';
 import { makeCheckListForm } from '../components/checkListForm.js';
 import { makeCreateListForm } from '../components/createListForm.js';
@@ -23,7 +24,9 @@ export function createWishlistApp(variant) {
                 wishlistItems: [],
                 currentView: 'check', // check | create | edit
                 editingList: null,
-                togglingItems: {}
+                togglingItems: {},
+                menuOpen: false,
+                deleteArmed: false
             };
         },
         computed: {
@@ -49,7 +52,7 @@ export function createWishlistApp(variant) {
                 try {
                     this.lists = await api.loadLists();
                 } catch (e) {
-                    alert('Не удалось загрузить списки.');
+                    toast('Не удалось загрузить списки.', 'error');
                 }
             },
             connectWebSocket() {
@@ -65,7 +68,7 @@ export function createWishlistApp(variant) {
                 try {
                     this.wishlistItems = await api.loadListItems(listId);
                 } catch (_) {
-                    alert('Ошибка загрузки подарков.');
+                    toast('Ошибка загрузки подарков.', 'error');
                 }
             },
             async toggleItem(itemId) {
@@ -83,7 +86,7 @@ export function createWishlistApp(variant) {
                     await this.loadListItems(this.selectedListId);
                     this.ws.sendCategoryUpdate('items-refresh', this.selectedListId);
                 } catch (err) {
-                    alert(err.message);
+                    toast(err.message, 'error');
                 } finally {
                     this.togglingItems[itemId] = false;
                 }
@@ -94,6 +97,8 @@ export function createWishlistApp(variant) {
 
                 this.ws.subscribeCategory(list.id, () => this.loadListItems(list.id));
                 this.loadListItems(list.id);
+                this.menuOpen = false;
+                this.deleteArmed = false;
             },
             async createList(listData) {
                 try {
@@ -101,13 +106,13 @@ export function createWishlistApp(variant) {
                         name: listData.name,
                         items: listData.gifts
                     });
-                    alert('Список создан!');
+                    toast('Список создан!', 'success');
                     await this.loadLists();
                     this.currentView = 'check';
                     this.selectList(createdList);
                     this.ws.sendGlobalUpdate();
                 } catch (err) {
-                    alert('Ошибка: ' + err.message);
+                    toast('Ошибка: ' + err.message, 'error');
                 }
             },
             async updateList(listData) {
@@ -116,7 +121,7 @@ export function createWishlistApp(variant) {
                         name: listData.name,
                         items: listData.gifts
                     });
-                    alert('Список успешно обновлён!');
+                    toast('Список успешно обновлён!', 'success');
                     await this.loadLists();
                     this.currentView = 'check';
                     this.selectedListId = listData.listId;
@@ -124,26 +129,43 @@ export function createWishlistApp(variant) {
                     this.ws.sendGlobalUpdate();
                     this.ws.sendCategoryUpdate('items-refresh', listData.listId);
                 } catch (err) {
-                    alert('Ошибка: ' + err.message);
+                    toast('Ошибка: ' + err.message, 'error');
                 }
             },
-            async deleteList(listId) {
-                if (!confirm('Вы уверены, что хотите удалить этот список?')) return;
-
-                try {
-                    await api.deleteList(listId);
-                    alert('Список удалён!');
-                    this.selectedListId = null;
-                    this.wishlistItems = [];
-                    await this.loadLists();
-                    this.ws.sendGlobalUpdate();
-                } catch (e) {
-                    alert('Ошибка удаления.');
+            async requestDelete() {
+                if (!this.deleteArmed) {
+                    this.deleteArmed = true;
+                    toast('Нажмите ещё раз, чтобы удалить список', 'error');
+                    setTimeout(() => { this.deleteArmed = false; }, 5000);
+                    return;
                 }
+                this.deleteArmed = false;
+
+                let removed = true;
+                try {
+                    await api.deleteList(this.editingList.id);
+                } catch (e) {
+                    // Список могли уже удалить (второе нажатие, другая вкладка) —
+                    // это не поломка, считаем удалённым. Реальная ошибка — красный тост.
+                    if (!/404|500|not found/i.test(e.message)) {
+                        removed = false;
+                        toast('Не удалось удалить список: ' + e.message, 'error');
+                    }
+                }
+
+                if (removed) toast('Список удалён!', 'success');
+                // В любом случае закрываем редактирование этого списка
+                this.currentView = 'check';
+                this.editingList = null;
+                this.selectedListId = null;
+                this.wishlistItems = [];
+                await this.loadLists();
+                this.ws.sendGlobalUpdate();
             },
             editList(list) {
                 this.editingList = list;
                 this.currentView = 'edit';
+                this.deleteArmed = false;
             },
             cancelEdit() {
                 this.currentView = 'check';
@@ -159,6 +181,12 @@ export function createWishlistApp(variant) {
             },
             logout() {
                 api.logout();
+            },
+            toggleMenu() {
+                this.menuOpen = !this.menuOpen;
+            },
+            closeMenu() {
+                this.menuOpen = false;
             },
             handlePageUnload() {
                 // Принудительный разрыв перед тем, как страница исчезнет

@@ -36,23 +36,27 @@ app.template = `
                     :editing-list="editingList"
                     @update-list="updateList"
                     @cancel-edit="cancelEdit"
+                    @delete-list="requestDelete"
                 />
             </main>
 
             <aside class="sidebar right">
-                <div style="display: flex; flex-direction: column; height: 100%;">
-                    <div style="flex: 1;">
+                <div class="sidebar-right-container">
+                    <div class="sidebar-right-top">
                         <button @click="startCreateList">Создать свой лист</button>
 
                         <div v-if="canEditDelete && selectedList && currentView === 'check'">
                             <button @click="editList(selectedList)" class="btn-edit">Редактировать список</button>
-                            <button @click="deleteList(selectedList.id)" class="btn-delete">Удалить список</button>
+                        </div>
+
+                        <div v-if="canEditDelete && currentView === 'edit' && editingList">
+                            <button @click="requestDelete" class="btn-delete">Удалить список</button>
                         </div>
                     </div>
 
-                    <div style="margin-top: auto;">
+                    <div class="sidebar-right-bottom">
                         <form @submit.prevent="logout">
-                            <button type="submit" style="background: #f44336;">Выйти</button>
+                            <button type="submit" class="btn-quiet">Выйти</button>
                         </form>
                     </div>
                 </div>

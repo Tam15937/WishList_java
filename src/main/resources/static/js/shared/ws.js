@@ -46,6 +46,9 @@ export class WsClient {
 
     // Подписаться на обновления активного списка (старая подписка снимается)
     subscribeCategory(listId, onUpdate) {
+        if (this.categorySubscription) {
+            this._unsubscribeCategory();
+        }
         this.currentCategoryId = listId;
         this.categoryHandler = onUpdate;
         this._subscribeCategoryIfNeeded();

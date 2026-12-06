@@ -1,5 +1,7 @@
 // Форма создания списка: логика общая, разметка — по варианту ('pc' | 'mobile').
 
+import { toast } from '../shared/toast.js';
+
 export function makeCreateListForm(variant) {
     return {
         props: [],
@@ -20,7 +22,7 @@ export function makeCreateListForm(variant) {
             validateGifts() {
                 for (const gift of this.gifts) {
                     if (gift.link && !/^https?:\/\//i.test(gift.link.trim())) {
-                        alert("Ссылка должна начинаться с http:// или https://");
+                        toast('Ссылка должна начинаться с http:// или https://', 'error');
                         return false;
                     }
                 }
@@ -29,7 +31,7 @@ export function makeCreateListForm(variant) {
             submitForm() {
                 const listName = this.newListName.trim();
                 if (!listName) {
-                    alert("Введите название списка!");
+                    toast('Введите название списка!', 'error');
                     return;
                 }
 
@@ -42,7 +44,7 @@ export function makeCreateListForm(variant) {
                     }));
 
                 if (validGifts.length === 0) {
-                    alert("Добавьте хотя бы один подарок!");
+                    toast('Добавьте хотя бы один подарок!', 'error');
                     return;
                 }
                 if (!this.validateGifts()) return;
@@ -65,16 +67,18 @@ export function makeCreateListForm(variant) {
                     </div>
                 </div>
                 <button type="button" @click="addGiftInput" class="add-gift-btn">Добавить подарок</button>
-                <div style="display: flex; gap: 10px;">
+                <div class="form-actions">
                     <button type="submit" class="save-list-btn">Создать список</button>
-                    <button type="button" @click="cancelCreate" class="cancel-btn" style="background: #757575;">Отмена</button>
+                    <button type="button" @click="cancelCreate" class="cancel-btn">Отмена</button>
                 </div>
             </form>
         </div>
     ` : `
         <form id="createListForm" @submit.prevent="submitForm">
-            <input type="text" v-model="newListName" placeholder="Название списка" maxlength="30" required />
+            <label class="field-label" for="createListNameInput">Название списка</label>
+            <input id="createListNameInput" type="text" v-model="newListName" placeholder="Название списка" maxlength="30" required />
 
+            <div class="section-label">Подарки</div>
             <div id="giftsContainer">
                 <div v-for="(gift, index) in gifts" :key="index" class="gift-block">
                     <input type="text" v-model="gift.name" :placeholder="'Подарок ' + (index + 1)" maxlength="40" class="giftInputName" />
@@ -85,7 +89,7 @@ export function makeCreateListForm(variant) {
 
             <button type="button" class="addGiftBtn" @click="addGiftInput">Добавить подарок</button>
             <button type="submit" class="saveListBtn">Создать список</button>
-            <button type="button" @click="cancelCreate" class="cancel-btn" style="background: #757575;">Отмена</button>
+            <button type="button" @click="cancelCreate" class="cancel-btn">Отмена</button>
         </form>
     `
         };
