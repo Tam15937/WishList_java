@@ -11,9 +11,11 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.Comparator;
 import java.util.List;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+
 @RestController
 @RequestMapping("/items")
 public class ListItemController {
@@ -80,12 +82,22 @@ public class ListItemController {
 
     // переключение статуса предмета (отмечен / не отмечен)
     @PostMapping("/{itemId}/toggle")
-    public ResponseEntity<Void> toggleItemStatus(@PathVariable Long itemId, @RequestParam Long userId) {
+    public ResponseEntity<Void> toggleItemStatus(@PathVariable Long itemId, HttpServletRequest request) {
+        Long currentUserId = (Long) request.getAttribute("userId");
+
         ListItemModel item = itemRepository.findById(itemId)
                 .orElseThrow(() -> new RuntimeException("Item not found"));
-        UserModel user = userRepository.findById(userId)
+        UserModel user = userRepository.findById(currentUserId)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        boolean toggled = wishlistService.toggleItem(item, user);
+
+        boolean toggled;
+        try {
+            toggled = wishlistService.toggleItem(item, user);
+        } catch (ObjectOptimisticLockingFailureException e) {
+            // Пока мы читали, кто-то уже изменил предмет — просим клиента перезагрузить данные
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        }
+
         if (toggled) {
             return ResponseEntity.ok().build();
         }

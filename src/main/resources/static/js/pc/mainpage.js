@@ -55,12 +55,7 @@ const App = {
             this.stompClient.heartbeat.outgoing = 10000;
             this.stompClient.heartbeat.incoming = 10000;
 
-            const headers = {
-            'user-id': this.currentUserId // Берем ID, который в mounted()
-            };
-
-            // Передаем headers
-            this.stompClient.connect(headers, (frame) => {
+            this.stompClient.connect({}, (frame) => {
               console.log('WebSocket подключён:', frame);
               this.connected = true;
 
@@ -85,7 +80,7 @@ const App = {
                 setTimeout(() => this.connectWebSocket(), 5000);
             }
             );
-            },
+        },
 
         // Отправить глобальное обновление списков (вызывать после create/delete)
         sendGlobalListsUpdate() {
@@ -130,9 +125,14 @@ const App = {
             this.togglingItems[itemId] = true;  // Loading ON
 
             try {
-                const res = await fetch(`/items/${itemId}/toggle?userId=${this.currentUserId}`, {
+                const res = await fetch(`/items/${itemId}/toggle`, {
                     method: 'POST'
                 });
+                if (res.status === 409) {
+                    // Кто-то успел раньше — тихо показываем актуальное состояние
+                    await this.loadListItems(this.selectedListId);
+                    return;
+                }
                 if (!res.ok) {
                     throw new Error('Ошибка при изменении статуса');
                 }
@@ -166,8 +166,8 @@ const App = {
         },
         disconnectWebSocket() {
             if (this.stompClient) {
-              this.stompClient.disconnect();
-              this.connected = false;
+                this.stompClient.disconnect();
+                this.connected = false;
             }
         },
         async createList(listData) {
@@ -177,7 +177,6 @@ const App = {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         name: listData.name,
-                        user: { id: this.currentUserId },
                         items: listData.gifts
                     })
                 });
@@ -201,7 +200,6 @@ const App = {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         name: listData.name,
-                        user: { id: this.currentUserId },
                         items: listData.gifts
                     })
                 });
@@ -253,95 +251,20 @@ const App = {
                 alert('Ошибка сети.');
             }
         },
-        logout() {
-            // 1. Удаляем куки авторизации
-            this.clearAuthCookies();
-
-            // 2. Очищаем все данные приложения
-            this.clearAppData();
-
-            // 3. Перенаправляем на страницу входа
-            this.redirectToLogin();
-        },
-        clearAuthCookies() {
-            // Основные куки авторизации, которые нужно удалить
-            const authCookies = [
-                'user_id',           // Основная кука (видно в коде)
-                'auth_token',        // Кука из фильтра авторизации
-                'refresh_token',     // Если используется
-                'JSESSIONID',        // Сессия Spring
-                'XSRF-TOKEN'         // CSRF токен
-            ];
-
-            // Удаляем каждую куку
-            authCookies.forEach(cookieName => {
-                // Устанавливаем срок жизни в прошлое
-                document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
-
-                // Для localhost нужно без domain
-                document.cookie = `${cookieName}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
-            });
-
-            // Также удаляем все остальные куки
-            document.cookie.split(';').forEach(cookie => {
-                const name = cookie.split('=')[0].trim();
-                if (name) {
-                    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`;
-                }
-            });
-        },
-        clearAppData() {
-            // Сбрасываем все данные Vue приложения
-            this.currentUserId = null;
-            this.selectedListId = null;
-            this.lists = [];
-            this.wishlistItems = [];
-            this.currentView = 'check';
-            this.editingList = null;
-            this.togglingItems = {};
-
-            // Очищаем локальное хранилище
-            if (typeof localStorage !== 'undefined') {
-                localStorage.clear();
+        async logout() {
+            try {
+                await fetch('/auth/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+            } catch (e) {
+                console.error('Logout error:', e);
             }
-            if (typeof sessionStorage !== 'undefined') {
-                sessionStorage.clear();
-            }
+            window.location.href = '/';
         },
         handlePageUnload() {
             // Вызываем принудительный разрыв перед тем, как страница исчезнет
             this.disconnectWebSocket();
-        },
-
-        disconnectWebSocket() {
-            if (this.stompClient && this.connected) {
-                // Передаем заголовок user-id, чтобы Listener на бэкенде точно знал, кого отключать
-                this.stompClient.disconnect(() => {
-                    console.log("WebSocket disconnected manually");
-                }, { 'user-id': this.currentUserId });
-
-                this.connected = false;
-            }
-        },
-        redirectToLogin() {
-            // отправляем запрос на сервер для завершения сессии
-            fetch('/auth/logout', {
-                method: 'POST',
-                credentials: 'include'  // Отправляем куки
-            }).catch(() => {
-                // Игнорируем ошибки, если эндпоинта нет
-            }).finally(() => {
-                // Показываем сообщение
-                //alert('Вы успешно вышли из системы.');
-
-                // Переходим на главную страницу (которая должна быть страницей входа)
-                window.location.href = '/';
-
-                // Принудительно перезагружаем, чтобы серверная авторизация сработала
-                setTimeout(() => {
-                    window.location.reload();
-                }, 100);
-            });
         }
     },
     mounted() {

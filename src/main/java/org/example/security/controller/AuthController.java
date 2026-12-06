@@ -91,6 +91,12 @@ public class AuthController {
         invalidCookie.setMaxAge(0);
         invalidCookie.setPath("/");
         servletResponse.addCookie(invalidCookie);
+
+        jakarta.servlet.http.Cookie invalidUserId = new jakarta.servlet.http.Cookie("user_id", "");
+        invalidUserId.setMaxAge(0);
+        invalidUserId.setPath("/");
+        servletResponse.addCookie(invalidUserId);
+
     }
 
     @PostMapping("/validate")

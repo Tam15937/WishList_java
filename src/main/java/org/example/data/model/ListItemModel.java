@@ -7,6 +7,8 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import jakarta.persistence.Version;
+
 
 @Entity
 @Getter
@@ -28,6 +30,9 @@ public class ListItemModel {
     private String name;
     private String link;
     private boolean taken;
+
+    @Version
+    private Long version;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "takenByUser_id", nullable = true)//taken_by_user

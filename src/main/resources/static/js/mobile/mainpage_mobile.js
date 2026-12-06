@@ -55,12 +55,7 @@ const App = {
             this.stompClient.heartbeat.outgoing = 10000;
             this.stompClient.heartbeat.incoming = 10000;
 
-            const headers = {
-            'user-id': this.currentUserId // Берем ID, который в mounted()
-            };
-
-            // Передаем headers
-            this.stompClient.connect(headers, (frame) => {
+            this.stompClient.connect({}, (frame) => {
               console.log('WebSocket подключён:', frame);
               this.connected = true;
 
@@ -119,7 +114,13 @@ const App = {
         async toggleItem(id) {
             this.togglingItems[id] = true;
             try {
-                const res = await fetch(`/items/${id}/toggle?userId=${this.currentUserId}`, { method: 'POST' });
+                const res = await fetch(`/items/${id}/toggle`, {
+                    method: 'POST'
+                });
+                if (res.status === 409) {
+                    await this.loadListItems(this.selectedListId);
+                    return;
+                }
                 if (!res.ok) throw new Error('Ошибка при изменении статуса');
                 await this.loadListItems(this.selectedListId);
                 this.sendCategoryUpdate('items-refresh');
@@ -147,7 +148,6 @@ const App = {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         name: data.name,
-                        user: { id: this.currentUserId },
                         items: data.gifts
                     })
                 });
@@ -169,7 +169,6 @@ const App = {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         name: data.name,
-                        user: { id: this.currentUserId },
                         items: data.gifts
                     })
                 });
@@ -215,25 +214,16 @@ const App = {
             this.currentView = 'check';
             this.editingList = null;
         },
-        logout() {
-            this.clearAuthCookies();
-            this.clearAppData();
-            this.redirectToLogin();
-        },
-        clearAuthCookies() {
-            const cookies = ['user_id', 'auth_token', 'refresh_token', 'JSESSIONID', 'XSRF-TOKEN'];
-            cookies.forEach(c =>
-                document.cookie = `${c}=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;`
-            );
-        },
-        clearAppData() {
-            this.lists = [];
-            this.selectedListId = null;
-            this.wishlistItems = [];
-            this.currentView = 'check';
-            this.editingList = null;
-            if (localStorage) localStorage.clear();
-            if (sessionStorage) sessionStorage.clear();
+        async logout() {
+            try {
+                await fetch('/auth/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+            } catch (e) {
+                console.error('Logout error:', e);
+            }
+            window.location.href = '/';
         },
         handlePageUnload() {
             // Вызываем принудительный разрыв перед тем, как страница исчезнет
@@ -241,21 +231,10 @@ const App = {
         },
 
         disconnectWebSocket() {
-            if (this.stompClient && this.connected) {
-                // Передаем заголовок user-id, чтобы Listener на бэкенде точно знал, кого отключать
-                this.stompClient.disconnect(() => {
-                    console.log("WebSocket disconnected manually");
-                }, { 'user-id': this.currentUserId });
-
+            if (this.stompClient) {
+                this.stompClient.disconnect();
                 this.connected = false;
             }
-        },
-        redirectToLogin() {
-            fetch('/auth/logout', { method: 'POST', credentials: 'include' })
-                .finally(() => {
-                    window.location.href = '/';
-                    setTimeout(() => window.location.reload(), 100);
-                });
         }
     },
     mounted() {

@@ -107,11 +107,6 @@ public class AuthService {
         UserModel user = userOpt.get();
         System.out.println("User found: " + user.getName());
 
-        // Проверяем не активен ли пользователь сейчас
-        if (user.getActive() && user.getTokenExpiry().isAfter(LocalDateTime.now())) {
-            throw new RuntimeException("Пользователь уже онлайн");
-        }
-
         // 3. Проверяем пароль с помощью verifyPassword
         boolean passwordValid = passwordService.verifyPassword(request.getPassword(), user.getPasswordHash());
         System.out.println("Password valid: " + passwordValid);
@@ -151,6 +146,7 @@ public class AuthService {
         return new TokenValidationResponse(user.getId(), user.getName(), isValid);
     }
 
+    @Transactional
     public void logout(String token) {
         UserModel user = userRepository.findByAuthToken(token)
                 .orElse(null);
@@ -158,6 +154,7 @@ public class AuthService {
         if (user != null) {
             user.setAuthToken(null);
             user.setTokenExpiry(null);
+            user.setActive(false); // выходим из «онлайн»
             userRepository.save(user);
         }
     }

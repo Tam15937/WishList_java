@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDateTime;
 
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
@@ -24,12 +24,15 @@ public class UserModel {
     @Column(unique = true)
     private String name;
 
+    @JsonIgnore
     @NotBlank
     private String passwordHash;
 
+    @JsonIgnore
     @Column(unique = true)
     private String nameHash; // Хеш имени для аутентификации
 
+    @JsonIgnore
     @Column(unique = true)
     private String authToken;
 

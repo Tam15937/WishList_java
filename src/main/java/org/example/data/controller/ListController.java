@@ -11,6 +11,7 @@ import org.example.data.service.WishlistService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.List;
 
@@ -21,12 +22,16 @@ public class ListController {
     private final ListItemRepository itemRepository;
     private final ListRepository listRepository;
     private final WishlistService wishlistService;
+    private final UserRepository userRepository;
 
-    public ListController(ListRepository listRepository, ListItemRepository itemRepository, WishlistService wishlistService) {
+    public ListController(ListRepository listRepository, ListItemRepository itemRepository,
+                          WishlistService wishlistService, UserRepository userRepository) {
         this.listRepository = listRepository;
         this.itemRepository = itemRepository;
         this.wishlistService = wishlistService;
+        this.userRepository = userRepository;
     }
+
 
     // получить все листы
     @GetMapping
@@ -37,52 +42,57 @@ public class ListController {
     // создать лист
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ListModel createList(@Valid @RequestBody ListModel listModel) {
-        ListModel savedList = listRepository.save(listModel); // сохраняем сам список
+    public ListModel createList(@Valid @RequestBody ListModel listModel, HttpServletRequest request) {
+        Long currentUserId = (Long) request.getAttribute("userId");
+        UserModel owner = userRepository.findById(currentUserId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        if (listModel.getItems() != null && !listModel.getItems().isEmpty()) {
-            for (ListItemModel item : listModel.getItems()) {
-                item.setList(savedList); // привязываем к сохранённому списку
-                itemRepository.save(item); // сохраняем каждый элемент
-            }
-        }
-        return savedList;
+        listModel.setUser(owner); // владелец — только текущий пользователь
+        return listRepository.save(listModel);
     }
+
 
     // удалить лист
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteList(@PathVariable Long id) {
+    public void deleteList(@PathVariable Long id, HttpServletRequest request) {
+        Long currentUserId = (Long) request.getAttribute("userId");
+
         ListModel list = listRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("List not found"));
+
+        if (!list.getUser().getId().equals(currentUserId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not the owner of this list");
+        }
+
         listRepository.deleteById(id);
     }
 
+
     @PutMapping("/{id}")
-    public ListModel updateList(@PathVariable Long id, @Valid @RequestBody ListModel incomingList) {
-        // Получаем список из базы по id
+    public ListModel updateList(@PathVariable Long id,
+                                @Valid @RequestBody ListModel incomingList,
+                                HttpServletRequest request) {
+
+        Long currentUserId = (Long) request.getAttribute("userId");
+
         ListModel existingList = listRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("List not found"));
-        System.out.println("в бд : ");
-        for(ListItemModel itemModel : existingList.getItems()){
-            System.out.println("имя: " + itemModel.getName() + "линк: " + itemModel.getLink() + "такен: " + itemModel.isTaken());
+
+        if (!existingList.getUser().getId().equals(currentUserId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Not the owner of this list");
         }
-        System.out.println("в фт : ");
-        for(ListItemModel itemModel : incomingList.getItems()){
-            System.out.println("имя: " + itemModel.getName() + "линк: " + itemModel.getLink() + "такен: " + itemModel.isTaken());
-        }
+
         // Обновляем простые поля списка (например, имя)
         existingList.setName(incomingList.getName());
         // Сохраняем изменения списка (без элементов)
         listRepository.save(existingList);
+
         // Синхронизируем элементы списка с сервисом
         if (incomingList.getItems() != null) {
             wishlistService.updateWishlistItems(existingList, incomingList.getItems());
         }
-        System.out.println("стало: ");
-        for(ListItemModel itemModel : existingList.getItems()){
-            System.out.println("имя: " + itemModel.getName() + "линк: " + itemModel.getLink() + "такен: " + itemModel.isTaken());
-        }
+
         // Возвращаем обновлённый список с актуальными данными
         return existingList;
     }
