@@ -1,6 +1,7 @@
 package org.example.data;
 
 import jakarta.annotation.PostConstruct;
+import lombok.extern.slf4j.Slf4j;
 import org.example.data.model.ListItemModel;
 import org.example.data.model.ListModel;
 import org.example.data.model.UserModel;
@@ -11,12 +12,14 @@ import org.example.data.repository.UserRepository;
 import org.example.security.service.PasswordService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
 @Component
 @ConditionalOnProperty(name = "app.init-data", havingValue = "true", matchIfMissing = false)
+@Slf4j
 public class DataInitializer {
 
     private final UserRepository userRepository;
@@ -37,22 +40,19 @@ public class DataInitializer {
     @PostConstruct
     @Transactional
     public void init() {
-        // Создаем администратора с новым хешем имени
+        // Если admin уже есть, данные созданы при прошлом старте — volume пережил рестарт
+        if (userRepository.existsByNameHash(passwordService.hashUsername("admin"))) {
+            return;
+        }
+
+        log.info("Creating admin user: admin");
+
         UserModel admin = new UserModel();
         admin.setName("admin");
 
-        // Хешируем пароль (BCrypt)
-        String hashedPassword = passwordService.hashPassword("admin");
-        admin.setPasswordHash(hashedPassword);
-
-        // Хешируем имя (SHA-256)
-        String nameHash = passwordService.hashUsername("admin");
-        admin.setNameHash(nameHash);
-
-        System.out.println("=== CREATING ADMIN USER ===");
-        System.out.println("Name: admin");
-        System.out.println("NameHash: " + nameHash);
-        System.out.println("PasswordHash: " + hashedPassword);
+        // Хешируем пароль (BCrypt) и имя (SHA-256)
+        admin.setPasswordHash(passwordService.hashPassword("admin"));
+        admin.setNameHash(passwordService.hashUsername("admin"));
 
         // Генерируем начальный токен
         admin.setAuthToken(generateInitialToken());
@@ -61,8 +61,7 @@ public class DataInitializer {
         admin.setActive(false);
 
         UserModel savedAdmin = userRepository.save(admin);
-        System.out.println("Admin user saved with ID: " + savedAdmin.getId());
-        System.out.println("===========================");
+        log.info("Admin user saved with id {}", savedAdmin.getId());
 
         // Создаем тестовые списки и элементы
         for (int i = 0; i < 2; i++) {
@@ -86,10 +85,11 @@ public class DataInitializer {
             }
         }
 
-        // Дополнительно можно создать тестового пользователя
+        // Дополнительно можно создать тестовых пользователей
         createTestUser("user1", "password123");
         createTestUser("user2", "password456");
     }
+
 
     private void createTestUser(String username, String password) {
         if (userRepository.existsByNameHash(passwordService.hashUsername(username))) {

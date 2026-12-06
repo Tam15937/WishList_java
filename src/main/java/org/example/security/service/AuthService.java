@@ -8,12 +8,14 @@ import org.example.security.dto.LoginRequest;
 import org.example.security.dto.RegisterRequest;
 import org.example.security.dto.TokenValidationResponse;
 import org.springframework.stereotype.Service;
+import lombok.extern.slf4j.Slf4j;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.Base64;
 import java.util.Optional;
 
+@Slf4j
 @Service
 public class AuthService {
 
@@ -27,8 +29,7 @@ public class AuthService {
     }
     @Transactional
     public AuthResponse register(RegisterRequest request) {
-        System.out.println("=== REGISTRATION START ===");
-        System.out.println("Username: " + request.getName());
+        log.info("Registration start: {}", request.getName());
 
         if (!request.getName().matches("^[a-zA-Z0-9а-яА-Я]+$")) {
             throw new RuntimeException("Имя пользователя может содержать только кирилицу, латиницу, цифры");
@@ -78,41 +79,38 @@ public class AuthService {
         // 9. Сохраняем пользователя
         userRepository.save(newUser);
 
-        System.out.println("Registration SUCCESS for user: " + newUser.getName());
+        log.info("Registration success: {}", newUser.getName());
         return new AuthResponse(authToken, newUser.getId(), newUser.getName(), "Registration successful");
     }
 
     @Transactional
     public AuthResponse authenticate(LoginRequest request) {
-        System.out.println("=== AUTHENTICATION START ===");
-        System.out.println("Username: " + request.getName());
+        log.info("Authentication start: {}", request.getName());
 
         if (!request.getName().matches("^[a-zA-Z0-9а-яА-Я]+$")) {
-            System.out.println("Не корректное имя пользователя");
+            log.debug("Invalid username format: {}", request.getName());
             throw new RuntimeException("Имя пользователя может содержать только кирилицу, латиницу, цифры");
         }
 
         // 1. Хешируем имя для поиска
         String nameHash = passwordService.hashUsername(request.getName());
-        System.out.println("Name hash: " + nameHash);
 
         // 2. Ищем пользователя по хешу имени
         Optional<UserModel> userOpt = userRepository.findByNameHash(nameHash);
 
         if (userOpt.isEmpty()) {
-            System.out.println("User not found by name hash");
+            log.debug("User not found by name hash");
             throw new RuntimeException("Неверное имя пользователя или пароль");
         }
 
         UserModel user = userOpt.get();
-        System.out.println("User found: " + user.getName());
 
         // 3. Проверяем пароль с помощью verifyPassword
         boolean passwordValid = passwordService.verifyPassword(request.getPassword(), user.getPasswordHash());
-        System.out.println("Password valid: " + passwordValid);
+        log.debug("Password valid: {}", passwordValid);
 
         if (!passwordValid) {
-            System.out.println("Password verification failed");
+            log.debug("Password valid: {}", passwordValid);
             throw new RuntimeException("Неверное имя пользователя или пароль");
         }
 
@@ -125,7 +123,7 @@ public class AuthService {
 
         userRepository.save(user);
 
-        System.out.println("Authentication SUCCESS for user: " + user.getName());
+        log.info("Authentication success: {}", user.getName());
         return new AuthResponse(newToken, user.getId(), user.getName(), "Login successful");
     }
 

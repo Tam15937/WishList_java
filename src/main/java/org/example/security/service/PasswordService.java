@@ -1,8 +1,10 @@
 package org.example.security.service;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+@Slf4j
 @Service
 public class PasswordService {
 
@@ -11,14 +13,12 @@ public class PasswordService {
 
     public String hashPassword(String plainPassword) {
         String hash = bcryptHasher.hashToString(12, plainPassword.toCharArray());
-        System.out.println("Password hashed successfully");
+
         return hash;
     }
 
     public boolean verifyPassword(String plainPassword, String hashedPassword) {
-        System.out.println("Verifying password...");
         BCrypt.Result result = bcryptVerifyer.verify(plainPassword.toCharArray(), hashedPassword);
-        System.out.println("Verification result: " + result.verified);
         return result.verified;
     }
 
@@ -34,7 +34,6 @@ public class PasswordService {
                 hexString.append(hex);
             }
             String result = hexString.toString();
-            System.out.println("Username hash: " + username + " -> " + result);
             return result;
         } catch (Exception e) {
             throw new RuntimeException("Error hashing username", e);
